@@ -1,13 +1,346 @@
-<html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Translator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 900px;
+      width: 100%;
+      padding: 40px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 2rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 0.95rem;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.3s;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .textarea-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: 'Inter', sans-serif;
+      resize: vertical;
+      min-height: 250px;
+      transition: border-color 0.3s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    textarea[readonly] {
+      background-color: #f8f9fa;
+      color: #666;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #333;
+      border: 2px solid #e0e0e0;
+    }
+
+    .btn-secondary:hover {
+      background: #e8e8e8;
+      border-color: #667eea;
+    }
+
+    .status {
+      text-align: center;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-weight: 500;
+      display: none;
+    }
+
+    .status.show {
+      display: block;
+    }
+
+    .status.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .status.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .status.loading {
+      background: #cfe2ff;
+      color: #084298;
+      border: 1px solid #b6d4fe;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      .textarea-group {
+        grid-template-columns: 1fr;
+      }
+
+      .button-group {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
 <body>
-    <h2>Language translator english to hindi</h2>
-    <form method="POST">
-        <textarea placeholder="enter text" name="data" required></textarea>
-        <button type="submit">Translate</button>
-    </form>
+  <div class="container">
+    <h1>🌐 AI Translator</h1>
+    <p class="subtitle">Translate text instantly with AI</p>
 
-    <h4>Result</h4>
-    {{ translated_text }}
+    <div id="status" class="status"></div>
+
+    <div class="form-group">
+      <label for="sourceLanguage">Source Language</label>
+      <select id="sourceLanguage">
+        <option value="auto">Auto Detect</option>
+        <option value="en">English</option>
+        <option value="hi">Hindi</option>
+        <option value="es">Spanish</option>
+        <option value="fr">French</option>
+        <option value="de">German</option>
+        <option value="pt">Portuguese</option>
+        <option value="zh">Chinese</option>
+        <option value="ja">Japanese</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="targetLanguage">Target Language</label>
+      <select id="targetLanguage">
+        <option value="hi" selected>Hindi</option>
+        <option value="en">English</option>
+        <option value="es">Spanish</option>
+        <option value="fr">French</option>
+        <option value="de">German</option>
+        <option value="pt">Portuguese</option>
+        <option value="zh">Chinese</option>
+        <option value="ja">Japanese</option>
+      </select>
+    </div>
+
+    <div class="textarea-group">
+      <div>
+        <label for="sourceText">Input Text</label>
+        <textarea id="sourceText" placeholder="Enter text to translate..."></textarea>
+      </div>
+      <div>
+        <label for="targetText">Translated Text</label>
+        <textarea id="targetText" readonly placeholder="Translation will appear here..."></textarea>
+      </div>
+    </div>
+
+    <div class="button-group">
+      <button class="btn-primary" id="translateBtn">Translate</button>
+      <button class="btn-secondary" id="copyBtn">Copy</button>
+      <button class="btn-secondary" id="clearBtn">Clear</button>
+    </div>
+  </div>
+
+  <script>
+    const sourceLanguage = document.getElementById('sourceLanguage');
+    const targetLanguage = document.getElementById('targetLanguage');
+    const sourceText = document.getElementById('sourceText');
+    const targetText = document.getElementById('targetText');
+    const translateBtn = document.getElementById('translateBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const statusDiv = document.getElementById('status');
+
+    function showStatus(message, type) {
+      statusDiv.className = `status show ${type}`;
+      statusDiv.textContent = message;
+      setTimeout(() => {
+        statusDiv.classList.remove('show');
+      }, 3000);
+    }
+
+    async function translate() {
+      const text = sourceText.value.trim();
+      if (!text) {
+        showStatus('Please enter text to translate', 'error');
+        return;
+      }
+
+      translateBtn.disabled = true;
+      translateBtn.textContent = 'Translating...';
+      showStatus('Translating...', 'loading');
+
+      try {
+        const response = await fetch('/api/translate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: text,
+            source_lang: sourceLanguage.value,
+            target_lang: targetLanguage.value
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Translation failed');
+        }
+
+        targetText.value = data.translated_text || data.translation || '';
+        showStatus('Translation successful!', 'success');
+      } catch (error) {
+        showStatus(`Error: ${error.message}`, 'error');
+        targetText.value = '';
+      } finally {
+        translateBtn.disabled = false;
+        translateBtn.textContent = 'Translate';
+      }
+    }
+
+    function copyToClipboard() {
+      if (!targetText.value) {
+        showStatus('Nothing to copy', 'error');
+        return;
+      }
+
+      navigator.clipboard.writeText(targetText.value)
+        .then(() => showStatus('Copied to clipboard!', 'success'))
+        .catch(() => showStatus('Failed to copy', 'error'));
+    }
+
+    function clearFields() {
+      sourceText.value = '';
+      targetText.value = '';
+      sourceText.focus();
+    }
+
+    translateBtn.addEventListener('click', translate);
+    copyBtn.addEventListener('click', copyToClipboard);
+    clearBtn.addEventListener('click', clearFields);
+
+    sourceText.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        translate();
+      }
+    });
+  </script>
 </body>
 </html>
+
